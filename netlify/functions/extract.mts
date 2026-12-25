@@ -3,6 +3,12 @@
 // v2.6.4：補上「搭車接駁」與「單車道」的規則——上車站不列、下車站寫清楚是高鐵站還是火車站、
 // 回程沒寫站名就不自行補站；具名單車道照敘述位置列入。
 // v2.7.3：搭車規則只在原文明寫搭乘動詞時適用；單純地名清單照原名、不加「站」；清單裡的同音錯字改回正確地名（車程→車城）。
+// 要換模型改這兩行就好。模型會退役：cyc-hub 的每日檢查會在排定退役前自動換成同級的新模型。
+// THINKING 的寫法跟著模型走，每個模型接受的值不同（對照表在 cyc-hub 的 security/MODELS.md）。
+const MODEL = "claude-sonnet-5-5";
+const THINKING = { type: "between_tools" };   // 回答前不先思考
+const MAX_TOKENS = 2100;                      // 舊模型時是 1500；新模型同樣的字多約三成 token
+
 const SYSTEM = `你是台灣單車路線的地名抽取器。使用者會貼一段路線敘述、遊記或地點清單。
 請依「實際騎乘順序」抽出沿線會經過或停留的地點（車站、景點、老街、廟宇、橋、隧道口、山口、具名的單車道、有店名的補給點）。
 規則：
@@ -39,7 +45,6 @@ export default async (req) => {
     if (page) text = (text + "\n\n【連結內文（自動抓取）】\n" + page).slice(0, 14000);
   }
 
-  const model = Netlify.env.get("EXTRACT_MODEL") || "claude-sonnet-4-6";
   let r;
   try {
     r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -50,9 +55,9 @@ export default async (req) => {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model,
-        max_tokens: 1500,
-        temperature: 0,
+        model: MODEL,
+        max_tokens: MAX_TOKENS,
+        thinking: THINKING,
         system: SYSTEM,
         messages: [{ role: "user", content: text }],
       }),
@@ -77,7 +82,7 @@ export default async (req) => {
       name: w.name.trim().slice(0, 40),
       ...(typeof w.region === "string" && w.region.trim() ? { region: w.region.trim().slice(0, 20) } : {}),
     }));
-  return json({ waypoints, model });
+  return json({ waypoints, model: data.model || MODEL });
 };
 
 async function fetchArticle(u) {

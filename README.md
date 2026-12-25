@@ -35,7 +35,8 @@ build.py                     前端唯一來源：騎點庫／車站／節氣資
 | `GOOGLE_MAPS_API_KEY` | 建議 | 小店級地標定位 | Google Cloud 啟用 **Places API (New)**；未設時退 OSM，涵蓋率較低 |
 | `TDX_CLIENT_ID` / `TDX_CLIENT_SECRET` | 選用 | 台鐵全站清單 | tdx.transportdata.tw；未設時用內建約 130 站 |
 | `CWA_API_KEY` | 建議 | /api/weather 逐時天氣 | opendata.cwa.gov.tw 註冊取得授權碼；未設時退 Open-Meteo，來源如實標示 |
-| `EXTRACT_MODEL` | 選用 | 覆寫抽取模型 | 預設 `claude-sonnet-4-6` |
+
+AI 抽取地名用哪個模型寫在 `netlify/functions/extract.mts` 開頭的 `MODEL` 與 `THINKING`（2026-12-25 起不再讀 `EXTRACT_MODEL`）。模型會退役，作者 cyc-hub repo 的每日檢查會在排定退役前自動換成同級的新模型。
 
 ## 部署後驗證清單
 
